@@ -1,0 +1,10 @@
+[project]
+name = "kitecalendar"
+version = "0.1.0"
+description = "海滨风筝放飞日程"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

@@ -1,0 +1,35 @@
+{
+  "fields": {
+    "announced": {
+      "kind": "integer",
+      "max": 4102444800,
+      "min": 0
+    },
+    "beach": {
+      "kind": "text"
+    },
+    "cross_kmh": {
+      "kind": "real",
+      "max": 1000000,
+      "min": 0
+    },
+    "family": {
+      "kind": "bool"
+    },
+    "gust_kmh": {
+      "kind": "real",
+      "max": 1000000,
+      "min": 0
+    },
+    "length_m": {
+      "kind": "integer",
+      "max": 4102444800,
+      "min": 0
+    },
+    "wind_code": {
+      "kind": "text"
+    }
+  },
+  "market": "shore",
+  "title": "海滨风筝放飞日程"
+}
