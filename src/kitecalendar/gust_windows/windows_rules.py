@@ -1,3 +1,4 @@
+from ..flight_records import track_record
 from ..primitives import Problem
 from collections import Counter
 from math import isfinite
@@ -37,9 +38,17 @@ def evaluate(hits, flight, frame, states, intent):
         if site['length_m'] < flight.min_line_m or (flight.kids and not site['family']):
             notes.append(refuse(hit, 'FLIGHT_FIELD_CONSTRAINT'))
             continue
+        # 放飞实绩只在当前修订号、查询时刻前的反馈上汇总（由信号折叠保证），
+        # 老场次凭成功放飞记录获得有界加成；无实绩的新场次不被惩罚。
+        record = track_record(conditions) if conditions is not None else None
+        record_bonus = record.bonus if record is not None else 0.0
         slack = min(flight.max_gust_kmh-gust, flight.max_cross_kmh-cross)
-        approved.append(allow(hit, 'WIND_WINDOW', slack+hit.score, shore=site['beach'], ttl_until=applied_at+flight.forecast_ttl,
-                              cross_kmh=cross, gust_kmh=gust, wind_code=site['wind_code']))
+        evidence = {'shore': site['beach'], 'ttl_until': applied_at+flight.forecast_ttl,
+                    'cross_kmh': cross, 'gust_kmh': gust, 'wind_code': site['wind_code'],
+                    'flight_record_bonus': record_bonus}
+        if record is not None and (record.exposures or record.decided):
+            evidence['flight_record'] = record.evidence()
+        approved.append(allow(hit, 'WIND_WINDOW', slack+hit.score+record_bonus, **evidence))
     quotas, order = Counter(), []
     for choice in sorted(approved, key=lambda result: (-result.value, result.details['ttl_until'] * -1, result.hit.row['key'])):
         beach = choice.details['shore']

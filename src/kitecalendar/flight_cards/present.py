@@ -72,8 +72,13 @@ def flight_program(rows, stat):
     issued = tuple(row for row in rows if row['revision'] > 0)
     weather_refresh_due = min((line['details']['ttl_until'] for line in issued if line['details'].get('ttl_until') is not None),default=None)
     scoped = {}
+    feedback = {}
     for delivered in issued:
         bucket = delivered['group']
         row = {'record':delivered['key'], 'revision':delivered['revision'], 'reason':delivered['reason']}
         scoped.setdefault(bucket,[]).append(row)
-    return {'weather_refresh_due':weather_refresh_due,'issued_by_group':scoped,'omitted_candidates':stat['eligible']-stat['rendered']}
+        evidence = delivered['details'].get('flight_record')
+        if evidence is not None:
+            feedback[delivered['key']] = evidence
+    return {'weather_refresh_due':weather_refresh_due,'issued_by_group':scoped,
+            'feedback_evidence':feedback,'omitted_candidates':stat['eligible']-stat['rendered']}
